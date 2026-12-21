@@ -1,0 +1,396 @@
+/* Bigode Banho e Tosa: a carteirinha de vacinação do pet como sistema.
+   Quatro tintas chapadas: capa verde, página amarela, tinta verde-escura do impresso e azul de carimbo. */
+
+:root {
+  --cover: #1d6a44;
+  --cover-deep: #17573a;
+  --page: #f5dc63;
+  --page-hi: #f9e98f; /* campo a preencher: a mesma página, mais clara */
+  --ink: #14301f;
+  --ink-2: #3f5a3a;
+  --rule: color-mix(in oklch, var(--ink) 28%, transparent);
+  --rule-strong: color-mix(in oklch, var(--ink) 70%, transparent);
+  --stamp: #2346a8;
+  --stamp-soft: var(--sticker);
+  --sticker: #ffffff;
+  --rust: #9a3412;
+
+  --f-print: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --f-hand: 'Reenie Beanie', 'Segoe Print', cursive;
+
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-lg: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  --fs-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  --fs-2xl: clamp(2.25rem, 1.6rem + 2.8vw, 4.25rem);
+  --fs-3xl: clamp(2.6rem, 1.6rem + 4.2vw, 5.25rem);
+
+  --leaf-pad: clamp(1.25rem, 0.8rem + 2.4vw, 3.5rem);
+  --radius: 10px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+body {
+  min-height: 100dvh;
+  background: var(--cover);
+  color: var(--ink);
+  font-family: var(--f-print);
+  font-size: var(--fs-base);
+  font-stretch: 100%;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+::selection {
+  background: var(--stamp);
+  color: #fff;
+}
+:focus-visible {
+  outline: 3px solid var(--stamp);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html {
+  scrollbar-color: var(--cover-deep) var(--cover);
+}
+
+/* ---------- Tipos ---------- */
+.display {
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.title {
+  font-stretch: 110%;
+  font-weight: 750;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-stretch: 92%;
+  color: var(--ink-2);
+}
+.hand {
+  font-family: var(--f-hand);
+  font-weight: 400;
+  color: var(--stamp);
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Página (folha amarela) ---------- */
+.leaf {
+  position: relative;
+  background: var(--page);
+  border-radius: var(--radius);
+  padding: var(--leaf-pad);
+}
+
+/* Duas folhas abertas: a dobra é uma linha de tinta, nada de sombra degradê */
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 960px) {
+  .spread {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+  .spread > .leaf:first-child {
+    border-radius: var(--radius) 0 0 var(--radius);
+    /* a dobra do caderno */
+    box-shadow: inset -2px 0 0 var(--cover-deep);
+  }
+  .spread > .leaf:last-child {
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+}
+
+/* Linhas pautadas da carteirinha */
+.ruled {
+  border-top: 2px solid var(--rule-strong);
+}
+.ruled > * {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Campo impresso: rótulo pequeno + valor */
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.field > .label {
+  display: block;
+}
+.input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.8rem;
+  border: 0;
+  border-bottom: 2px solid var(--rule-strong);
+  border-radius: 6px 6px 0 0;
+  background: var(--page-hi);
+  font-size: var(--fs-base);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.input::placeholder {
+  color: color-mix(in oklch, var(--ink-2) 75%, transparent);
+  opacity: 1;
+}
+.input:focus {
+  outline: none;
+  border-bottom-color: var(--stamp);
+  background: var(--sticker);
+}
+.input[aria-invalid='true'] {
+  border-bottom-color: var(--rust);
+}
+.error {
+  color: var(--rust);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+/* Caixinha de marcar do impresso: a escolha vira um X de caneta azul */
+.tick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.55rem 0.95rem 0.55rem 0.7rem;
+  border: 2px solid var(--rule-strong);
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 650;
+  text-align: left;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.tick .box {
+  position: relative;
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--page-hi);
+}
+.tick .box::before,
+.tick .box::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 135%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--stamp);
+  transform: translate(-50%, -50%) rotate(45deg) scaleX(0);
+  transition: transform 0.28s var(--ease);
+}
+.tick .box::after {
+  transform: translate(-50%, -50%) rotate(-45deg) scaleX(0);
+  transition-delay: 0.08s;
+}
+.tick:hover {
+  border-color: var(--ink);
+}
+.tick[aria-checked='true'],
+.tick[aria-pressed='true'] {
+  border-color: var(--stamp);
+  background: var(--stamp-soft);
+  color: var(--stamp);
+}
+.tick[aria-checked='true'] .box::before,
+.tick[aria-pressed='true'] .box::before {
+  transform: translate(-50%, -50%) rotate(45deg) scaleX(1);
+}
+.tick[aria-checked='true'] .box::after,
+.tick[aria-pressed='true'] .box::after {
+  transform: translate(-50%, -50%) rotate(-45deg) scaleX(1);
+}
+.tick small {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.tick[aria-checked='true'] small {
+  color: inherit;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.8rem 1.35rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 750;
+  font-stretch: 108%;
+  text-decoration: none;
+  transition: transform 0.15s var(--ease), background-color 0.2s, color 0.2s;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+.btn-stamp {
+  background: var(--stamp);
+  color: #fff;
+}
+.btn-stamp:hover {
+  background: color-mix(in oklch, var(--stamp) 86%, black);
+}
+.btn-line {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.btn-line:hover {
+  background: var(--page-hi);
+}
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Etiqueta de frasco (lote da vacina) ---------- */
+.sticker {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  background: var(--sticker);
+  border: 1px dashed var(--rule-strong);
+  border-radius: 2px;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  font-stretch: 90%;
+  font-variant-numeric: tabular-nums;
+  transform: rotate(var(--tilt, -1.2deg));
+}
+
+/* ---------- Carimbo ---------- */
+.stamp {
+  --stamp-tilt: -9deg;
+  display: inline-grid;
+  place-items: center;
+  padding: 0.55rem 1rem;
+  border: 3px solid var(--stamp);
+  border-radius: 10px;
+  outline: 1.5px solid var(--stamp);
+  outline-offset: 3px;
+  color: var(--stamp);
+  font-weight: 850;
+  font-stretch: 112%;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  transform: rotate(var(--stamp-tilt));
+  /* tinta falhando: a máscara tira pontinhos como um carimbo de verdade */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 160px 160px;
+}
+.stamp small {
+  display: block;
+  font-size: 0.72em;
+  letter-spacing: 0.02em;
+}
+
+/* Carimbo batendo: aperta, assenta, a tinta fica */
+@keyframes press {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--stamp-tilt)) scale(1.6);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(var(--stamp-tilt)) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--stamp-tilt)) scale(1);
+  }
+}
+.stamp.pressed {
+  animation: press 0.5s var(--ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp.pressed {
+    animation: none;
+  }
+}
+
+/* ---------- Folhas subindo uma vez ao rolar ---------- */
+.reveal-on .turn:not(.in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.reveal-on .turn {
+  transition: opacity 0.7s var(--ease), transform 0.9s var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on .turn:not(.in) {
+    opacity: 1;
+    transform: none;
+  }
+}
