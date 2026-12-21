@@ -216,7 +216,7 @@ function Row({ b, p, onPet }: { b: Booking; p: Pet; onPet: (id: string) => void 
         <small>{hh(end)}</small>
       </span>
       <div className="row-body">
-        <button type="button" className="row-pet hand" onClick={() => onPet(p.id)}>
+        <button type="button" className="row-pet" onClick={() => onPet(p.id)}>
           {p.name}
         </button>
         <span className="row-meta">
@@ -300,7 +300,7 @@ function Fichas({ selected, onSelect }: { selected: string | null; onSelect: (id
           {list.map((p) => (
             <li key={p.id}>
               <button type="button" className="pet-item" aria-current={p.id === selected || undefined} onClick={() => onSelect(p.id)}>
-                <span className="hand pet-name">{p.name}</span>
+                <span className="pet-name">{p.name}</span>
                 <span className="pet-meta">
                   {p.species === 'gato' ? 'Gato' : 'Cão'} · {p.breed} · {p.tutor}
                 </span>
@@ -329,7 +329,7 @@ function Ficha({ pet }: { pet: Pet }) {
   return (
     <article className="ficha leaf" aria-labelledby="ficha-title">
       <header className="ficha-head">
-        <h2 id="ficha-title" className="hand ficha-name">
+        <h2 id="ficha-title" className="ficha-name">
           {pet.name}
         </h2>
         <a className="btn btn-line btn-sm" href={waTo(pet.phone, `Oi, ${first(pet.tutor)}! Aqui é do ${shop.short}, sobre o(a) ${pet.name}.`)} target="_blank" rel="noreferrer">
@@ -371,7 +371,7 @@ function Ficha({ pet }: { pet: Pet }) {
         </label>
         <textarea
           id="obs"
-          className="input input-hand"
+          className="input"
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
@@ -459,7 +459,7 @@ function Lembretes({ reminders, onPet }: { reminders: Reminder[]; onPet: (id: st
             <li key={r.key} className="reminder-row" data-sent={sent ? true : undefined}>
               <span className={`rem-kind rem-${r.kind}`}>{r.kind === 'vacina' ? 'Vacina' : 'Banho'}</span>
               <div className="rem-body">
-                <button type="button" className="row-pet hand" onClick={() => onPet(r.pet.id)}>
+                <button type="button" className="row-pet" onClick={() => onPet(r.pet.id)}>
                   {r.pet.name}
                 </button>
                 <span className="row-meta">
