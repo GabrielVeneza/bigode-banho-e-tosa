@@ -45,9 +45,11 @@ export function Booking() {
   }
 
   // o horário escolhido deixa de valer se o porte/serviço/dia não comportam mais
+  // (depois de agendar, o próprio agendamento ocupa o horário: aí não se mexe mais)
   useEffect(() => {
+    if (done) return
     if (time && slots.find((s) => s.time === time)?.state !== 'livre') setTime(null)
-  }, [time, slots])
+  }, [done, time, slots])
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -70,7 +72,7 @@ export function Booking() {
   const message =
     done &&
     `Olá! Quero confirmar o ${serviceName(service).toLowerCase()} do ${petName.trim()} (${species === 'gato' ? 'gato' : 'cão'}, ${sizeLabel(size)}) ` +
-      `no ${shop.short}: ${longDate(date)}, às ${hh(time!)}. Tutor: ${tutor.trim()}, ${phone}.`
+      `no ${shop.short}: ${longDate(done.date)}, às ${hh(done.time)}. Tutor: ${tutor.trim()}, ${phone}.`
 
   if (done && message) {
     return (
@@ -85,7 +87,7 @@ export function Booking() {
               <span className="stamp pressed booked-stamp" aria-hidden="true">
                 Agendado
                 <small>
-                  {weekShort(date)} {ddmm(date)} · {hh(time!)}
+                  {weekShort(done.date)} {ddmm(done.date)} · {hh(done.time)}
                 </small>
               </span>
             </span>
@@ -99,7 +101,7 @@ export function Booking() {
           <p>
             <span className="label">Quando</span>
             <span>
-              {longDate(date)}, às {hh(time!)}
+              {longDate(done.date)}, às {hh(done.time)}
             </span>
           </p>
           <p>
