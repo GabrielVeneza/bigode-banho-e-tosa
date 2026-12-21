@@ -31,3 +31,5 @@ dist-ssr
 .impeccable/mocks
 
 .env*
+.impeccable/live
+.impeccable/critique

@@ -1,4 +1,4 @@
-import { hours, SLOT } from './data'
+import { holidays, hours, SLOT } from './data'
 
 /** Datas sempre como 'YYYY-MM-DD' no fuso local. */
 export const toKey = (d: Date) =>
@@ -31,12 +31,13 @@ export const hh = (t: string) => {
   return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`
 }
 
-export const isOpen = (k: string) => hours[fromKey(k).getDay()] !== null
+export const holidayOf = (k: string) => holidays[k.slice(5)] as string | undefined
+export const isOpen = (k: string) => hours[fromKey(k).getDay()] !== null && !holidayOf(k)
 
 /** Todos os inícios de meia em meia hora do dia (fechado = []). */
 export function dayStarts(k: string): string[] {
   const h = hours[fromKey(k).getDay()]
-  if (!h) return []
+  if (!h || holidayOf(k)) return []
   const out: string[] = []
   for (let m = toMin(h[0]); m < toMin(h[1]); m += SLOT) out.push(toTime(m))
   return out
@@ -64,3 +65,6 @@ export const weekShort = (k: string) => fmtWeek.format(fromKey(k)).replace('.', 
 export const dayNum = (k: string) => String(fromKey(k).getDate()).padStart(2, '0')
 export const ddmm = (k: string) => `${dayNum(k)}/${String(fromKey(k).getMonth() + 1).padStart(2, '0')}`
 export const longDate = (k: string) => fmtLong.format(fromKey(k))
+
+/** dd/mm/aa, para datas que precisam do ano. */
+export const ddmmyy = (k: string) => `${k.slice(8, 10)}/${k.slice(5, 7)}/${k.slice(2, 4)}`

@@ -74,6 +74,9 @@ export const hours: Record<number, [string, string] | null> = {
 /** Gatos só de manhã cedo, antes do movimento e do barulho dos secadores dos cães. */
 export const CAT_LAST_START = '10:30'
 
+/** Feriados em que a loja não abre (mês-dia). */
+export const holidays: Record<string, string> = { '12-25': 'Natal', '01-01': 'Ano-novo' }
+
 export const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 
 export function whatsappLink(text: string, phone = shop.whatsapp) {

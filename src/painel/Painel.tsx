@@ -39,7 +39,8 @@ type Tab = 'agenda' | 'fichas' | 'lembretes'
 export function Painel() {
   const s = useStore()
   const [tab, setTab] = useState<Tab>('agenda')
-  const [petId, setPetId] = useState<string | null>(null)
+  // em tela larga a ficha abre já no primeiro pet; no celular a lista vem antes
+  const [petId, setPetId] = useState<string | null>(() => (matchMedia('(min-width: 960px)').matches ? (s.pets[0]?.id ?? null) : null))
   const work = workDay()
   const isToday = work === todayKey()
   const todays = s.bookings.filter((b) => b.date === work && b.status !== 'cancelado')
@@ -89,7 +90,7 @@ export function Painel() {
 
       <section className="gauges" aria-label="Resumo de hoje">
         {gauges.map((g) => (
-          <div key={g.label} className="gauge" data-status={g.status}>
+          <div key={g.label} className="gauge" data-status={g.status} data-zero={g.value === 0 || undefined}>
             <span className="gauge-label">{g.label}</span>
             <span className="gauge-value num">{g.value}</span>
             <span className="gauge-note">{g.note}</span>
@@ -97,7 +98,19 @@ export function Painel() {
         ))}
       </section>
 
-      <nav className="p-tabs" role="tablist" aria-label="Seções do painel">
+      <nav
+        className="p-tabs"
+        role="tablist"
+        aria-label="Seções do painel"
+        onKeyDown={(e) => {
+          const order: Tab[] = ['agenda', 'fichas', 'lembretes']
+          const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+          if (!step) return
+          const next = order[(order.indexOf(tab) + step + order.length) % order.length]
+          setTab(next)
+          document.getElementById(`tab-${next}`)?.focus()
+        }}
+      >
         {(
           [
             ['agenda', 'Agenda'],
@@ -105,13 +118,23 @@ export function Painel() {
             ['lembretes', `Lembretes${pending.length ? ` (${pending.length})` : ''}`],
           ] as [Tab, string][]
         ).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className="p-tab" onClick={() => setTab(id)}>
+          <button
+            key={id}
+            id={`tab-${id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            aria-controls="painel-tab"
+            tabIndex={tab === id ? 0 : -1}
+            className="p-tab"
+            onClick={() => setTab(id)}
+          >
             {label}
           </button>
         ))}
       </nav>
 
-      <main className="p-main">
+      <main className="p-main" id="painel-tab" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === 'agenda' && <Agenda onPet={openPet} />}
         {tab === 'fichas' && <Fichas selected={petId} onSelect={setPetId} />}
         {tab === 'lembretes' && <Lembretes reminders={reminders} onPet={openPet} />}
@@ -164,7 +187,7 @@ function Agenda({ onPet }: { onPet: (id: string) => void }) {
             return (
               <section key={g.id} className="lane leaf" aria-label={`Agenda de ${g.name}`}>
                 <h2 className="lane-title">
-                  {g.name} <span className="num">{mine.filter((b) => b.status !== 'cancelado').length}</span>
+                  {g.name} <span className="lane-count num">{mine.filter((b) => b.status !== 'cancelado').length} na agenda</span>
                 </h2>
                 <ol className="ruled lane-list">
                   {mine.map((b) => (
@@ -233,7 +256,13 @@ function Row({ b, p, onPet }: { b: Booking; p: Pet; onPet: (id: string) => void 
               </a>
             )}
             {b.status === 'agendado' && (
-              <button type="button" className="p-textbtn" onClick={() => setStatus(b.id, 'cancelado')}>
+              <button
+                type="button"
+                className="p-textbtn"
+                onClick={() => {
+                  if (confirm(`Cancelar o ${serviceName(b.service).toLowerCase()} de ${p.name} às ${hh(b.time)}?`)) setStatus(b.id, 'cancelado')
+                }}
+              >
                 Cancelar
               </button>
             )}
@@ -422,7 +451,9 @@ function Lembretes({ reminders, onPet }: { reminders: Reminder[]; onPet: (id: st
       </h1>
       <p className="p-sub">Vacinas que vencem em até 30 dias e banhos de retorno sem horário marcado. Cada mensagem abre pronta no WhatsApp do tutor.</p>
       <ul className="ruled reminders">
-        {reminders.map((r) => {
+        {[...reminders]
+          .sort((a, b) => Number(!!s.reminded[a.key]) - Number(!!s.reminded[b.key]) || a.inDays - b.inDays)
+          .map((r) => {
           const sent = s.reminded[r.key]
           return (
             <li key={r.key} className="reminder-row" data-sent={sent ? true : undefined}>
@@ -444,7 +475,7 @@ function Lembretes({ reminders, onPet }: { reminders: Reminder[]; onPet: (id: st
                     Avisado <small className="num">{ddmm(sent)}</small>
                   </span>
                 ) : (
-                  <a className="btn btn-stamp btn-sm" href={waTo(r.pet.phone, text(r))} target="_blank" rel="noreferrer" onClick={() => markReminded(r.key)}>
+                  <a className={`btn btn-sm ${r.inDays <= 7 ? 'btn-stamp' : 'btn-line'}`} href={waTo(r.pet.phone, text(r))} target="_blank" rel="noreferrer" onClick={() => markReminded(r.key)}>
                     Avisar no WhatsApp
                   </a>
                 )}

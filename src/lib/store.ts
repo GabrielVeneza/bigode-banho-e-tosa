@@ -225,6 +225,8 @@ export type NewBooking = {
   service: ServiceId
   date: string
   time: string
+  /** o que o tutor contou sobre o bicho (opcional) */
+  note?: string
 }
 
 /** Cria o agendamento (e a ficha do pet, se for a primeira vez). */
@@ -244,11 +246,16 @@ export function addBooking(n: NewBooking): Booking {
       breed: n.species === 'gato' ? 'Gato' : 'Cão',
       tutor: n.tutor.trim(),
       phone: n.phone,
-      notes: '',
+      notes: n.note?.trim() ?? '',
       vaccines: [],
       every: n.species === 'gato' ? 45 : 30,
     }
     pets.push(pet)
+  } else if (n.note?.trim() && !pet.notes.includes(n.note.trim())) {
+    // pet que já tem ficha: o recado do tutor entra nas observações
+    const updated = { ...pet, notes: [pet.notes, n.note.trim()].filter(Boolean).join(' · ') }
+    pets[pets.indexOf(pet)] = updated
+    pet = updated
   }
   const booking: Booking = { id: `b-${Date.now()}`, petId: pet.id, date: n.date, time: n.time, service: n.service, groomer, status: 'agendado', source: 'site' }
   commit({ ...state, pets, bookings: [...state.bookings, booking] })

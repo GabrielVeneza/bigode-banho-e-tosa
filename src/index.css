@@ -191,13 +191,17 @@ html {
   transition: border-color 0.2s, background-color 0.2s;
 }
 .input::placeholder {
-  color: color-mix(in oklch, var(--ink-2) 75%, transparent);
+  color: color-mix(in oklch, var(--ink-2) 90%, var(--page-hi));
   opacity: 1;
 }
 .input:focus {
   outline: none;
   border-bottom-color: var(--stamp);
   background: var(--sticker);
+}
+.input:focus-visible {
+  outline: 3px solid var(--stamp);
+  outline-offset: 3px;
 }
 .input[aria-invalid='true'] {
   border-bottom-color: var(--rust);

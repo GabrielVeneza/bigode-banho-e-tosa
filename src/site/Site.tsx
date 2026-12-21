@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { brl, CAT_LAST_START, hours, services, shop, table, whatsappLink, type Size } from '../lib/data'
-import { addDays, ddmm, hh, toKey } from '../lib/dates'
-import { Booking } from './Booking'
+import { brl, CAT_LAST_START, hours, serviceName, services, shop, sizeLabel, table, whatsappLink, type Size } from '../lib/data'
+import { addDays, ddmm, ddmmyy, hh, longDate, toKey } from '../lib/dates'
+import { Booking, duration, type Draft } from './Booking'
 import { Mark } from './Mark'
 import './site.css'
 
@@ -35,8 +35,47 @@ function useTurn() {
   }, [])
 }
 
+/** A ficha de hoje: a página da esquerda vai sendo preenchida enquanto o tutor marca, e leva o carimbo ao fim. */
+function DraftCard({ d }: { d: Draft | null }) {
+  if (!d) return null
+  const p = table[d.size][d.service]
+  const blank = <span className="draft-blank">a preencher</span>
+  return (
+    <div className="draft" aria-hidden="true">
+      <p className="draft-title">A ficha de hoje</p>
+      <dl className="ruled draft-fields">
+        <div>
+          <dt className="label">Pet</dt>
+          <dd className="hand">{d.petName.trim() || blank}</dd>
+        </div>
+        <div>
+          <dt className="label">Bicho</dt>
+          <dd>
+            {d.species === 'gato' ? 'Gato' : 'Cão'} · {sizeLabel(d.size)}
+          </dd>
+        </div>
+        <div>
+          <dt className="label">Serviço</dt>
+          <dd>
+            {serviceName(d.service)} · <span className="num">{p ? `${brl(p.price)}, ${duration(p.minutes)}` : ''}</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="label">Quando</dt>
+          <dd>{d.time ? `${longDate(d.date)}, às ${hh(d.time)}` : blank}</dd>
+        </div>
+      </dl>
+      <span className={`stamp draft-stamp${d.done ? ' pressed' : ''}`}>
+        Agendado
+        <small>{d.time ? `${ddmm(d.date)} · ${hh(d.time)}` : 'espera o carimbo'}</small>
+      </span>
+    </div>
+  )
+}
+
 export function Site() {
   useTurn()
+  const [draft, setDraft] = useState<Draft | null>(null)
   const today = new Date()
   // datas da carteirinha de exemplo, relativas a hoje para nunca parecerem velhas
   const ex = {
@@ -76,7 +115,6 @@ export function Site() {
         {/* Abertura: folha de rosto + página de agendamento, como a carteirinha aberta */}
         <section className="spread book-open" aria-label="Agendamento">
           <div className="leaf rosto">
-            <p className="rosto-kind">Carteirinha de banho e tosa</p>
             <h1 className="display rosto-title">A carteirinha do seu bicho, carimbada aqui.</h1>
             <p className="rosto-lead">
               Banho e tosa para cães e gatos na {shop.neighborhood}. O horário e o preço saem do porte do seu bicho, e a gente avisa no WhatsApp
@@ -92,10 +130,11 @@ export function Site() {
                 <dd>Terça a sábado, a partir das 8h</dd>
               </div>
             </dl>
+            <DraftCard d={draft} />
             <Mark size={150} className="rosto-mark" />
           </div>
           <div className="leaf agendar" id="agendar">
-            <Booking />
+            <Booking onDraft={setDraft} />
           </div>
         </section>
 
@@ -237,7 +276,7 @@ export function Site() {
                       <span className="sticker">B4417</span>
                     </td>
                     <td>
-                      <span className="hand vac-date">{ddmm(ex.v10)}</span>
+                      <span className="hand vac-date">{ddmmyy(ex.v10)}</span>
                     </td>
                   </tr>
                   <tr>
@@ -248,7 +287,7 @@ export function Site() {
                       </span>
                     </td>
                     <td>
-                      <span className="hand vac-date">{ddmm(ex.raiva)}</span>
+                      <span className="hand vac-date">{ddmmyy(ex.raiva)}</span>
                     </td>
                   </tr>
                   <tr>
@@ -259,7 +298,7 @@ export function Site() {
                       </span>
                     </td>
                     <td>
-                      <span className="hand vac-date">{ddmm(ex.gripe)}</span>
+                      <span className="hand vac-date">{ddmmyy(ex.gripe)}</span>
                     </td>
                   </tr>
                   <tr>
@@ -271,14 +310,14 @@ export function Site() {
                       </span>
                     </td>
                     <td>
-                      <span className="hand vac-date">{ddmm(ex.volta)}</span>
+                      <span className="hand vac-date">{ddmmyy(ex.volta)}</span>
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div className="reminder">
-              <p className="label">Quatro dias antes, a gente manda:</p>
+              <p className="label">Antes de vencer, a gente manda:</p>
               <p className="bubble">
                 Oi, Ana! Aqui é do {shop.short}. A V10 da Pipoca vence dia {ddmm(ex.v10)} e o banho dela está para {ddmm(ex.volta)}. Quer que a gente já
                 marque?
@@ -308,6 +347,7 @@ export function Site() {
                 ))}
               </tbody>
             </table>
+            <p className="fine">Fechado no Natal (25/12) e no Ano-novo (1º/1).</p>
           </div>
           <div className="leaf fecho">
             <h2 className="display fecho-title">Banho marcado, carteirinha em dia.</h2>
